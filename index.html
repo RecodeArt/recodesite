@@ -65,6 +65,9 @@ image : /assets/img/cards/v1n2/22.png
         <p>
             PDFs of the original source documents come from <a href="http://dada.compart-bremen.de" target="_blank">compart</a> via <a href="http://rhizome.org/editorial/2012/sep/25/prosthetic-knowledge-picks-computer-graphics-art-1/" target="_blank">Rhizome</a>.
         </p>
+        <p>
+            The collection also includes the 1980-1981 Yearbook (Volume 5) of the magazine, generously donated by Frank Dietrich (<a href="https://x.com/teleculture" target="_blank">@teleculture</a> on X).
+        </p>
 
         <!-- jump links -->
         <div class="row" id="list-magazines">
@@ -86,6 +89,10 @@ image : /assets/img/cards/v1n2/22.png
                 <p><a href="#v3n3">Vol.3 No.3 (August, 1978)</a></p>
                 <p><a href="#v3n4">Vol.3 No.4 (November, 1978)</a></p>
             </div>
+            <div class="span3">
+                <p>1979 Yearbook volume 4 (unavailable)</p>
+                <p><a href="#yb5">1980-1981 Yearbook volume 5</a></p>
+            </div>
         </div>
     </div>
 </div>
@@ -104,13 +111,11 @@ image : /assets/img/cards/v1n2/22.png
                 <div class="artworks thumbnails">
                 {% for a in artworks %}
                     {% assign artwork_url = "/artworks/" | append: a.slug | relative_url %}
-                    {% assign artist = site.artists | find: "name", a.artist %}
-                    {% assign artist_url = "/artists/" | append: artist.slug | relative_url %}
                     <div class="thumbnail">
-                        <a href="{{ artwork_url }}"><img src="{{ '/assets/img/' | append: a.photo_link | relative_url }}"></a>
+                        <a href="{{ artwork_url }}"><img src="{{ '/assets/img/' | append: a.photo_link | relative_url }}">{% if a.photos.size > 1 %}<span class="series-badge" title="{{ a.photos.size }} images">&times;{{ a.photos.size }}</span>{% endif %}</a>
                         <div class="caption">
                             <a href="{{ artwork_url }}" class="artwork">{{ a.title }}</a>
-                            <a href="{{ artist_url }}" class="artist">{{ a.artist }}</a>
+                            <span class="artist">{% include artist-links.html artwork=a %}</span>
                         </div>
                     </div>
                 {% endfor %}
