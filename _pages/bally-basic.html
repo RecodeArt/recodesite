@@ -56,7 +56,16 @@ permalink: /tools/bally-basic
           <option value="tv">TV set 4:3</option>
         </select>
       </label>
-      <button id="bally-png">PNG</button>
+    </div>
+    <div class="bally-bar bally-export">
+      <button id="bally-export" class="bally-primary" title="Save the screen as a PNG image">Export PNG</button>
+      <label>size
+        <select id="bally-export-size">
+          <option value="4">&times; 4 (640 px)</option>
+          <option value="8" selected>&times; 8 (1280 px)</option>
+          <option value="16">&times; 16 (2560 px)</option>
+        </select>
+      </label>
     </div>
     <div class="bally-status" id="bally-status"></div>
   </div>
@@ -222,9 +231,10 @@ permalink: /tools/bally-basic
     el('new-seed').onclick  = () => { el('seed').value = Math.floor(Math.random() * 100000); run(); };
     el('palette').onchange  = applyPalette;
     el('aspect').onchange   = applyAspect;
-    el('png').onclick = () =>
+    // PNG of the screen, sharp pixels, with the chosen colors and pixel aspect
+    el('export').onclick = () =>
     {
-        const k = 8, tv = el('aspect').value === 'tv';
+        const k = Number(el('export-size').value) || 8, tv = el('aspect').value === 'tv';
         const out = document.createElement('canvas');
         out.width  = 160 * k;
         out.height = tv ? Math.round(160 * k * 3 / 4) : 88 * k;
@@ -233,7 +243,7 @@ permalink: /tools/bally-basic
         o.drawImage(cv, 0, 0, out.width, out.height);
         const a = document.createElement('a');
         a.href = out.toDataURL('image/png');
-        a.download = `${el('prog').value}-seed${el('seed').value}.png`;
+        a.download = `bally-${el('prog').value}-seed${el('seed').value}.png`;
         a.click();
     };
     document.addEventListener('keydown', e =>
