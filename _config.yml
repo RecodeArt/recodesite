@@ -34,6 +34,10 @@ collections:
   artists:
     output: true
     permalink: /artists/:slug/
+  # free notes attached to artworks (texts with links, tweets...), listed under
+  # "Translations" on each artwork page listed in their `artworks` front matter
+  notes:
+    output: false
 
 # defaults values for collections
 defaults:

@@ -1,0 +1,253 @@
+---
+layout: base
+body_id: bally-basic
+title: Bally BASIC emulator
+permalink: /tools/bally-basic
+---
+
+<div class="row-fluid bally-intro">
+  <div>
+    <h2>Bally BASIC</h2>
+    <p>
+      An interpreter written from the article “PIX-ART” by Frank Dietrich and Zsuzsanna Molnar,
+      <a href="{{ '/#yb5' | relative_url }}">Computer Graphics and Art, Yearbook volume 5</a> (1980-1981).
+      It runs the programs of the article: listings as printed, listings with minimal corrections,
+      and reconstructions of programs that are only described in the text. The listings can be edited.
+    </p>
+    <p class="bally-note">
+      Note: some listings printed in the magazine contain errors (typos, wrong loop direction) and do not
+      produce the pictures described in the article. Only their corrected version is given here, with
+      minimal changes; each correction is explained under the listing.
+    </p>
+  </div>
+</div>
+
+<div class="sketch-wrapper row-fluid bally">
+  <div id="sketch">
+    <div class="bally-screen"><canvas id="bally-cv" width="160" height="88"></canvas></div>
+    <div class="bally-bar">
+      <button id="bally-run" class="bally-primary">Run</button>
+      <button id="bally-stop" disabled>Stop</button>
+      <label>speed
+        <select id="bally-speed">
+          <option value="1" selected>1980 (estimated)</option>
+          <option value="10">&times; 10</option>
+          <option value="100">&times; 100</option>
+          <option value="max">max</option>
+        </select>
+      </label>
+    </div>
+    <div class="bally-bar">
+      <label>seed <input id="bally-seed" type="number" value="1980"></label>
+      <button id="bally-new-seed" title="New random seed, then run">new seed</button>
+    </div>
+    <div class="bally-bar">
+      <label>colors
+        <select id="bally-palette">
+          <option value="#f2f2f2,#0b0b0b">white on black</option>
+          <option value="#111111,#f6f4ee">black on paper</option>
+          <option value="#ffb000,#1a1000">amber</option>
+          <option value="#7cff9b,#06140a">green</option>
+        </select>
+      </label>
+      <label>pixels
+        <select id="bally-aspect">
+          <option value="square">square (160:88)</option>
+          <option value="tv">TV set 4:3</option>
+        </select>
+      </label>
+      <button id="bally-png">PNG</button>
+    </div>
+    <div class="bally-status" id="bally-status"></div>
+  </div>
+
+  <div id="jscode">
+    <div class="code-toolbar">
+      <select id="bally-prog" aria-label="Program"></select>
+      <div class="buttons">
+        <span class="bally-tag" id="bally-tag"></span>
+        <button id="bally-reload" title="Reload the original listing">reload</button>
+      </div>
+    </div>
+    <textarea id="bally-code" spellcheck="false" aria-label="BASIC listing"></textarea>
+    <div class="bally-notes" id="bally-notes"></div>
+    <details class="bally-ref">
+      <summary>Language reference</summary>
+      <table>
+        <tr><td>LINE X,Y,P</td><td>draws from the last point to (X,Y)</td></tr>
+        <tr><td>BOX X,Y,A,B,P</td><td>solid box centered on (X,Y), width A, height B</td></tr>
+        <tr><td>P</td><td>pen: 1 foreground, 2 background, 3 reverse (XOR), 0 or 4 move without drawing</td></tr>
+        <tr><td>PX(X,Y)</td><td>1 if the pixel is on</td></tr>
+        <tr><td>RND(N)</td><td>random integer from 1 to N</td></tr>
+        <tr><td>RM</td><td>remainder of the last division</td></tr>
+        <tr><td>PRINT</td><td>writes on the bottom line, scrolls the picture 8 pixels up</td></tr>
+        <tr><td>screen</td><td>X from -80 to 79, Y from -44 to 43, origin at the center, integers only</td></tr>
+        <tr><td>others</td><td>FOR TO STEP / NEXT, GOTO, GOSUB / RETURN, IF [THEN], CLEAR, STOP, END, INPUT, REM, @(I)</td></tr>
+        <tr><td>keys</td><td>Ctrl/Cmd + Enter: run &middot; Esc: stop</td></tr>
+      </table>
+    </details>
+  </div>
+</div>
+
+<script src="{{ '/assets/js/bally-basic/bally-basic.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/bally-basic/programs.js' | relative_url }}"></script>
+<script>
+(function ()
+{
+    const el = id => document.getElementById('bally-' + id);
+    const STATUS_LABEL = { printed: 'printed listing', corrected: 'corrected', reconstruction: 'reconstruction' };
+
+    // artwork pages of the site, by program
+    const ARTWORK = {
+        'sun'         : 'yb5-sun',
+        'box-theme'   : 'yb5-variations-on-the-box-theme',
+        'arrows'      : 'yb5-arrows'
+    };
+    const ARTWORKS_URL = "{{ '/artworks/' | relative_url }}";
+
+    const cv    = el('cv'), ctx = cv.getContext('2d');
+    const img   = ctx.createImageData(BallyScreen.W, BallyScreen.H);
+    const scr   = new BallyScreen();
+    const basic = new BallyBasic(scr, { input: name => prompt(`${name} ?`, '0') });
+    let colors  = [[242, 242, 242], [11, 11, 11]];
+
+    // ----------------------------------------------------
+    function draw()
+    {
+        const [fg, bg] = colors, d = img.data;
+        for (let i = 0; i < scr.pix.length; i++)
+        {
+            const c = scr.pix[i] ? fg : bg, k = i * 4;
+            d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+        scr.dirty = false;
+    }
+
+    // ----------------------------------------------------
+    function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+    function applyPalette()
+    {
+        const [fg, bg] = el('palette').value.split(',');
+        colors = [hex(fg), hex(bg)];
+        document.querySelector('.bally-screen').style.background = bg;
+        draw();
+    }
+    function applyAspect()
+    {
+        cv.style.aspectRatio = el('aspect').value === 'tv' ? '4 / 3' : '160 / 88';
+    }
+
+    // ----------------------------------------------------
+    function fmt(ms)
+    {
+        const s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+        return `${m}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function showStatus()
+    {
+        const st = el('status');
+        st.classList.toggle('is-error', basic.state === 'error');
+        const t   = `${basic.count.toLocaleString('en')} statements · estimated time on a Bally ${fmt(basic.vtime)}`;
+        const msg = { idle: 'ready', running: 'running', stopped: 'stopped', done: 'done', error: 'error' }[basic.state];
+        st.textContent = basic.state === 'error'
+            ? `error in line ${basic.error.lineNumber ?? '?'}: ${basic.error.message}`
+            : `${msg} · ${t}`;
+        el('run').disabled  = basic.state === 'running';
+        el('stop').disabled = basic.state !== 'running';
+    }
+
+    // ----------------------------------------------------
+    let last = 0;
+    function loop(now)
+    {
+        if (basic.state === 'running')
+        {
+            const dt = Math.min(100, now - (last || now));
+            const sp = el('speed').value;
+            basic.exec(sp === 'max' ? Infinity : dt * Number(sp), sp === 'max' ? 30 : 12);
+            showStatus();
+        }
+        last = now;
+        if (scr.dirty) draw();
+        requestAnimationFrame(loop);
+    }
+
+    // ----------------------------------------------------
+    function run()
+    {
+        basic.seed = Number(el('seed').value) || 1;
+        const errors = basic.load(el('code').value);
+        if (errors.length)
+        {
+            basic.state = 'error';
+            basic.error = new BallyError(errors[0].message, errors[0].lineNumber);
+            showStatus();
+            return;
+        }
+        scr.clear();
+        basic.run();
+        showStatus();
+    }
+
+    // ----------------------------------------------------
+    function selectProgram(id)
+    {
+        const p = BALLY_PROGRAMS.find(x => x.id === id) || BALLY_PROGRAMS[0];
+        el('code').value     = p.code;
+        el('tag').textContent = STATUS_LABEL[p.status];
+        el('tag').className  = 'bally-tag is-' + p.status;
+
+        const notes = el('notes');
+        notes.textContent = `${p.title} — ${p.author}, p.${p.page}. ${p.notes} `;
+        if (ARTWORK[p.id])
+        {
+            const a = document.createElement('a');
+            a.href = ARTWORKS_URL + ARTWORK[p.id];
+            a.textContent = 'See the artwork.';
+            notes.appendChild(a);
+        }
+        const url = new URL(location.href);
+        url.searchParams.set('program', p.id);
+        history.replaceState(null, '', url);
+    }
+
+    // ----------------------------------------------------
+    el('prog').innerHTML = BALLY_PROGRAMS.map(p =>
+        `<option value="${p.id}">${p.title} — ${p.author} (${STATUS_LABEL[p.status]})</option>`).join('');
+    el('prog').onchange     = e => { basic.stop(); selectProgram(e.target.value); run(); };
+    el('reload').onclick    = () => selectProgram(el('prog').value);
+    el('run').onclick       = run;
+    el('stop').onclick      = () => { basic.stop(); showStatus(); };
+    el('new-seed').onclick  = () => { el('seed').value = Math.floor(Math.random() * 100000); run(); };
+    el('palette').onchange  = applyPalette;
+    el('aspect').onchange   = applyAspect;
+    el('png').onclick = () =>
+    {
+        const k = 8, tv = el('aspect').value === 'tv';
+        const out = document.createElement('canvas');
+        out.width  = 160 * k;
+        out.height = tv ? Math.round(160 * k * 3 / 4) : 88 * k;
+        const o = out.getContext('2d');
+        o.imageSmoothingEnabled = false;
+        o.drawImage(cv, 0, 0, out.width, out.height);
+        const a = document.createElement('a');
+        a.href = out.toDataURL('image/png');
+        a.download = `${el('prog').value}-seed${el('seed').value}.png`;
+        a.click();
+    };
+    document.addEventListener('keydown', e =>
+    {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+        if (e.key === 'Escape') { basic.stop(); showStatus(); }
+    });
+
+    // program from the URL (?program=sun), SUN by default
+    const start = new URLSearchParams(location.search).get('program');
+    el('prog').value = BALLY_PROGRAMS.some(p => p.id === start) ? start : 'sun';
+    selectProgram(el('prog').value);
+    applyPalette(); applyAspect(); showStatus();
+    requestAnimationFrame(loop);
+    run();
+})();
+</script>

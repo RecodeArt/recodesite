@@ -478,3 +478,219 @@ hr
     width: 100%;
   }
 }
+
+/*
+————————— notes under "Translations" (_notes, artwork-notes.html)
+*/
+.row-fluid.container-notes
+{
+  flex-direction: column;
+  gap: 20px;
+}
+
+.note
+{
+  max-width: 720px;
+}
+
+.note-text
+{
+  padding: 10px 15px;
+  background: #f2f2f2;
+}
+
+.note-text h5
+{
+  margin-top: 5px;
+}
+
+.note .twitter-tweet
+{
+  margin: 0;
+}
+
+/*
+————————— Bally BASIC emulator (_pages/bally-basic.html)
+*/
+.bally-intro p
+{
+  max-width: 720px;
+}
+
+.bally .bally-screen
+{
+  background: #0b0b0b;
+  padding: 14px;
+}
+
+.bally .bally-screen canvas
+{
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.bally .bally-bar
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
+
+.bally .bally-bar label
+{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.bally select,
+.bally input,
+.bally button
+{
+  margin: 0;
+  width: auto;
+}
+
+.bally input[type=number]
+{
+  width: 90px;
+}
+
+.bally button.bally-primary
+{
+  background: #08c;
+  border-color: #08c;
+  color: #fff;
+}
+
+.bally button:disabled
+{
+  opacity: .4;
+}
+
+.bally .bally-status
+{
+  margin-top: 10px;
+  min-height: 20px;
+  color: #777;
+}
+
+.bally .bally-status.is-error
+{
+  color: #b3261e;
+}
+
+.bally #jscode .code-toolbar select
+{
+  flex: 1;
+  min-width: 0;
+}
+
+.bally #jscode .code-toolbar .buttons
+{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bally textarea
+{
+  width: 100%;
+  min-height: 360px;
+  box-sizing: border-box;
+  font-family: "Oxygen Mono", monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 10px;
+  border: 1px solid #eee;
+  resize: vertical;
+}
+
+.bally .bally-tag
+{
+  font-size: 11px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  background: #f2f2f2;
+}
+
+.bally .bally-tag.is-printed        { background: #dbe7f7; color: #1a4f8f; }
+.bally .bally-tag.is-corrected      { background: #fbe9c9; color: #8a5a00; }
+.bally .bally-tag.is-reconstruction { background: #f3dbe8; color: #8a1f5a; }
+
+.bally .bally-notes
+{
+  margin-top: 10px;
+  padding: 10px;
+  background: #f2f2f2;
+  color: #444;
+}
+
+.bally .bally-ref
+{
+  margin-top: 14px;
+}
+
+.bally .bally-ref summary
+{
+  cursor: pointer;
+}
+
+.bally .bally-ref table
+{
+  margin-top: 8px;
+  border: none;
+  color: inherit;
+}
+
+.bally .bally-ref tr,
+.bally .bally-ref tr:nth-child(even)
+{
+  background: none;
+}
+
+.bally .bally-ref td
+{
+  padding: 4px 16px 4px 0;
+  border: none;
+  border-bottom: 1px solid #ddd;
+  color: inherit;
+  vertical-align: top;
+}
+
+.bally .bally-ref td:first-child
+{
+  white-space: nowrap;
+}
+
+.note code
+{
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+.note-text .note-action
+{
+  display: inline-block;
+  padding: 4px 10px;
+  color: #fff;
+  background: #08c;
+}
+
+.note-text .note-action:hover
+{
+  text-decoration: none;
+  background: #0069a3;
+}
+
+.bally-intro .bally-note
+{
+  color: #777;
+}

@@ -1,0 +1,48 @@
+{%- comment -%}
+  Notes attached to an artwork (_notes/*.md), shown under "Translations".
+  A note lists the artworks it belongs to in `artworks` (slugs). A reprint
+  (`canonical`) also shows the notes of its master entry.
+  type: "text" (default, markdown body) or "tweet" (`link`, optional `posted` date, optional body = tweet text)
+  A text note may also give one link per artwork in `artwork_links`
+  ({slug: url}, label in `artwork_links_label`), e.g. to open the matching program.
+{%- endcomment -%}
+{%- assign artwork = include.artwork -%}
+{%- assign notes = site.notes | where_exp: "n", "n.artworks contains artwork.slug" -%}
+{%- if artwork.canonical -%}
+  {%- assign master_notes = site.notes | where_exp: "n", "n.artworks contains artwork.canonical" -%}
+  {%- assign notes = notes | concat: master_notes -%}
+{%- endif -%}
+{%- assign notes = notes | sort: "position" -%}
+
+{%- if notes.size > 0 -%}
+<hr>
+<div class="row-fluid">
+  <h3>Notes</h3>
+</div>
+<div class="row-fluid container-notes">
+  {%- assign has_tweet = false -%}
+  {%- for n in notes -%}
+  {%- if n.type == "tweet" -%}
+    {%- assign has_tweet = true -%}
+  <div class="note note-tweet">
+    <blockquote class="twitter-tweet" data-dnt="true">
+      {{ n.content | markdownify }}
+      <a href="{{ n.link }}" target="_blank" rel="noopener noreferrer">{{ n.author | default: n.link }}{% if n.posted %}, {{ n.posted | date: "%B %-d, %Y" }}{% endif %}</a>
+    </blockquote>
+  </div>
+  {%- else -%}
+  <div class="note note-text">
+    {%- if n.title %}<h5>{{ n.title }}</h5>{% endif -%}
+    {{ n.content | markdownify }}
+    {%- assign artwork_link = n.artwork_links[artwork.slug] | default: n.artwork_links[artwork.canonical] -%}
+    {%- if artwork_link %}
+    <p><a class="note-action" href="{{ artwork_link | relative_url }}">{{ n.artwork_links_label | default: "Open" }}</a></p>
+    {%- endif %}
+  </div>
+  {%- endif -%}
+  {%- endfor -%}
+</div>
+{%- if has_tweet %}
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+{%- endif -%}
+{%- endif -%}
