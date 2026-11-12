@@ -3,9 +3,17 @@ Jekyll::Hooks.register :site, :after_init do |site|
 end
 
 Jekyll::Hooks.register :site, :post_read do |site|
+  # An artwork may list several authors in `artists` (co-authored works);
+  # otherwise its single `artist` is used. `artist` stays the displayed credit.
+  # The resolved list is exposed as `artist_list` for the layouts.
+  site.collections['artworks'].docs.each do |doc|
+    list = doc.data['artists']
+    list = [doc.data['artist']] unless list.is_a?(Array) && !list.empty?
+    doc.data['artist_list'] = list.compact.map(&:to_s).map(&:strip).reject(&:empty?)
+  end
+
   artists = site.collections['artworks'].docs
-                .map { |doc| doc.data['artist'] }
-                .compact
+                .flat_map { |doc| doc.data['artist_list'] }
                 .uniq
                 .sort
 

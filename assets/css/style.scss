@@ -352,3 +352,129 @@ hr
   }
 
 }
+
+/*
+————————— series (several images per artwork) & co-authors
+*/
+.artworks.thumbnails .thumbnail > a
+{
+  position: relative;
+  display: block;
+}
+
+.series-badge
+{
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  font-size: 11px;
+  line-height: 16px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.caption .artist
+{
+  display: block;
+  color: #08c;
+}
+
+.caption .artist a
+{
+  display: inline;
+}
+
+.artwork-gallery
+{
+  width: 480px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.artwork-gallery .gallery-main
+{
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f4f4;
+}
+
+.container-artwork .artwork-gallery .gallery-main img
+{
+  min-width: 0;
+  max-width: 100%;
+  max-height: 100%;
+  cursor: pointer;
+}
+
+.artwork-gallery .gallery-nav
+{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 8px 0;
+}
+
+.artwork-gallery .gallery-nav button
+{
+  border: 1px solid #ccc;
+  background: #fff;
+  width: 32px;
+  height: 28px;
+  font-size: 20px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.artwork-gallery .gallery-count
+{
+  min-width: 50px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.artwork-gallery .gallery-thumbs
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.artwork-gallery .gallery-thumb
+{
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: #f4f4f4;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.artwork-gallery .gallery-thumb.is-active,
+.artwork-gallery .gallery-thumb:hover
+{
+  border-color: #333;
+  opacity: 1;
+}
+
+.container-artwork .artwork-gallery .gallery-thumb img
+{
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 767px)
+{
+  .artwork-gallery
+  {
+    width: 100%;
+  }
+}

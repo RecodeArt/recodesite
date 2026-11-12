@@ -29,16 +29,12 @@ body_id: artwork
 <div class="row-fluid">
 	<div class="container-artwork" name="display" style="margin-top: 50px;">
 
-		<div  name="image">
-			<img src="{{ '/assets/img/' | append: page.photo_link | relative_url }}">
-		</div>
+		{% include artwork-gallery.html artwork=page %}
 
 		<div class="" name="data" >
 			<p><h2>{{ page.title }}</h2></p>
 
-			{% assign artist = site.artists | find: "name", page.artist %}
-			{% assign url = "/artists/" | append: artist.slug | relative_url %}
-			<p><h3><a href="{{ url }}">{{ page.artist }}</a></h3></p>
+			<p><h3>{% include artist-links.html artwork=page %}</h3></p>
 			</br>
 			source: {{ page.source }}
 			{% if page.also_in %}

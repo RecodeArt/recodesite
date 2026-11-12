@@ -12,12 +12,12 @@ body_id: artist
   <div class="span12">
 
   <div class="artworks thumbnails">
-  {% assign artworks = site.artworks | where: "artist", page.name %}
+  {% assign artworks = site.artworks | where_exp: "a", "a.artist_list contains page.name" %}
   {% for a in artworks %}
   {% if a.canonical %}{% continue %}{% endif %}
       {% assign url = "/artworks/" | append: a.slug | relative_url %}
           <div class="thumbnail">
-              <a href="{{ url }}"><img src="{{ '/assets/img/' | append: a.photo_link | relative_url }}"></a>
+              <a href="{{ url }}"><img src="{{ '/assets/img/' | append: a.photo_link | relative_url }}">{% if a.photos.size > 1 %}<span class="series-badge" title="{{ a.photos.size }} images">&times;{{ a.photos.size }}</span>{% endif %}</a>
               <div class="caption">
                   <a href="{{ url }}" class="artwork">{{ a.title }}</a>
                   <br>

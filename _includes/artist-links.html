@@ -1,0 +1,10 @@
+{%- comment -%}
+  Links to the artist page(s) of an artwork. Co-authored works list several
+  artists (`artists` in the front matter, resolved as `artist_list`).
+  Usage: {% include artist-links.html artwork=page %}
+{%- endcomment -%}
+{%- assign names = include.artwork.artist_list | default: include.artwork.artist -%}
+{%- for name in names -%}
+  {%- assign artist = site.artists | find: "name", name -%}
+  <a href="{{ '/artists/' | append: artist.slug | relative_url }}">{{ name }}</a>{% unless forloop.last %} &amp; {% endunless %}
+{%- endfor -%}
