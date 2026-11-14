@@ -329,6 +329,54 @@ hr
     grid-template-columns: repeat(2, 1fr);
   }
 
+  // menu: logo, links and icons on a single line (tighter spacing)
+  .navbar {
+    align-items: center;
+  }
+
+  .navbar .brand {
+    padding: 0;
+    margin-right: 6px;
+  }
+
+  .navbar .brand img {
+    display: block;
+  }
+
+  .navbar .nav {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-right: auto;
+  }
+
+  .navbar .nav > li {
+    float: none;
+  }
+
+  .navbar .nav > li > a {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  .navbar .form-inline {
+    float: none;
+  }
+
+  .navbar-search {
+    gap: 6px;
+    margin-top: 0;
+  }
+
+  .navbar-search a img,
+  .navbar-search a svg {
+    display: block;
+    margin-bottom: 0 !important;
+  }
+
+  .navbar-search a {
+    flex-shrink: 0;
+  }
+
   // header links: the three volumes on one row, the yearbooks on the next one
   #list-magazines {
     flex-wrap: wrap;
@@ -718,4 +766,18 @@ hr
 .bally-intro .bally-note
 {
   color: #777;
+}
+
+// very small screens (320 px): smaller menu links so that everything stays on one line
+@media (max-width: 349px)
+{
+  .navbar .nav > li > a {
+    font-size: 12px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .navbar-search {
+    gap: 4px;
+  }
 }
