@@ -329,6 +329,25 @@ hr
     grid-template-columns: repeat(2, 1fr);
   }
 
+  // header links: the three volumes on one row, the yearbooks on the next one
+  #list-magazines {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 10px;
+    margin-left: 0;
+  }
+
+  #list-magazines .span3 {
+    float: none;
+    width: 32%;
+    margin-left: 0;
+  }
+
+  #list-magazines .span3.yearbooks {
+    width: 100%;
+    margin-top: 20px;
+  }
+
   .container-artwork
   {
     flex-direction: column;
