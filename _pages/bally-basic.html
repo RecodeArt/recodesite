@@ -216,6 +216,27 @@ permalink: /tools/bally-basic
             a.textContent = 'See the artwork.';
             notes.appendChild(a);
         }
+        // videos of the program on the original hardware (YouTube, privacy-enhanced mode)
+        for (const v of p.videos || [])
+        {
+            const box = document.createElement('div');
+            box.className = 'bally-video';
+            const f = document.createElement('iframe');
+            f.src   = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}`;
+            f.title = v.title || 'Video';
+            f.loading = 'lazy';
+            f.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+            f.allowFullscreen = true;
+            f.referrerPolicy = 'strict-origin-when-cross-origin';
+            box.appendChild(f);
+            if (v.title)
+            {
+                const c = document.createElement('p');
+                c.textContent = v.title;
+                box.appendChild(c);
+            }
+            notes.appendChild(box);
+        }
         const url = new URL(location.href);
         url.searchParams.set('program', p.id);
         history.replaceState(null, '', url);

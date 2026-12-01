@@ -704,6 +704,26 @@ hr
   color: #444;
 }
 
+.bally .bally-video
+{
+  margin-top: 12px;
+}
+
+.bally .bally-video iframe
+{
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.bally .bally-video p
+{
+  margin: 6px 0 0 0;
+  font-size: 12px;
+  color: #777;
+}
+
 .bally .bally-ref
 {
   margin-top: 14px;

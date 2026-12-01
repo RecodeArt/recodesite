@@ -5,7 +5,12 @@
 //          "corrected"      printed listing with minimal corrections (errors of the printed version),
 //                           listed in "notes" ; the faulty printed version is not included
 //          "reconstruction" not printed : rewritten from the description in the article
+//
+// videos : optional, shown under the notes : [{ youtube : '<video id>', title : '...' }]
 // ----------------------------------------------------
+
+// video of the three SCROLL programs running on a Bally Arcade (1978), shared by the 3 programs
+const VIDEO_SCROLL = { youtube : '00wArO-e_YM', title : 'Scroll One, Two and Three — Larry Cuba, Bally Arcade, 1978' };
 
 const BALLY_PROGRAMS = [
 
@@ -107,6 +112,7 @@ const BALLY_PROGRAMS = [
     title   : 'SCROLL #1',
     author  : 'Larry Cuba',
     page    : 12,
+    videos  : [VIDEO_SCROLL],
     status  : 'corrected',
     notes   : 'Added 70 GOTO 10: the listing stops after a single PRINT, while the text describes a continuous scroll. '
             + 'Each row of boxes has a random step S and a random width C (at least one pixel between two boxes).',
@@ -125,6 +131,7 @@ const BALLY_PROGRAMS = [
     title   : 'SCROLL #2',
     author  : 'Larry Cuba',
     page    : 12,
+    videos  : [VIDEO_SCROLL],
     status  : 'corrected',
     notes   : 'The printed listing reads "C + RND" at line 20, which stops the interpreter. '
             + 'Corrections: 20 C=RND(S-1) and added 100 GOTO 10. The nested loop on B draws boxes one pixel high, '
@@ -147,6 +154,7 @@ const BALLY_PROGRAMS = [
     title   : 'SCROLL #3',
     author  : 'Larry Cuba',
     page    : 12,
+    videos  : [VIDEO_SCROLL],
     status  : 'reconstruction',
     notes   : 'Not printed. From the text: #1 and #2 merged, the loop of #1 then the two nested loops of #2, '
             + 'the second scan along the X axis being drawn in reverse mode (3).',
